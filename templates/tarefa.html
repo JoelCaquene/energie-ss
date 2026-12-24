@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}energie_ss - Mercado Global de Energia Virtual{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<div class="energy-app">
+    <header class="energy-header">
+        <a href="{% url 'menu' %}" class="back-btn" aria-label="Voltar ao menu">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <span class="eyebrow">ENERGIE SS • SPOT</span>
+            <h1>Mercado de Energia</h1>
+        </div>
+    </header>
+
+    <!-- APENAS 2 ABAS SEPARADAS -->
+    <nav class="energy-tabs" role="tablist">
+        <button type="button" id="tab-btn-1" class="tab-btn active" onclick="switchTab(1)">
+            <i class="fas fa-bolt"></i> 1. Comprar Energia
+        </button>
+        <button type="button" id="tab-btn-2" class="tab-btn" onclick="switchTab(2)">
+            <i class="fas fa-globe"></i> 2. Vender no Mercado
+        </button>
+    </nav>
+
+    <!-- ABA 1: LISTA DE IMAGENS, DESCRIÇÃO E BOTÃO COMPRAR -->
+    <section id="aba-1-compras" class="tab-panel active">
+        <div class="energy-list" id="energy-list"></div>
+    </section>
+
+    <!-- ABA 2: LOTE COMPRADO, VENDER NO MERCADO E CONFIRMAÇÃO GLOBAL -->
+    <section id="aba-2-mercado" class="tab-panel">
+        <div id="empty-portfolio" class="empty-box">
+            <i class="fas fa-plug-circle-exclamation"></i>
+            <h3>Nenhum lote comprado</h3>
+            <p>Selecione uma energia na aba 1 e clique em <strong>Comprar</strong> para abrir a venda no mercado.</p>
+            <button type="button" class="btn-secondary-energy" onclick="switchTab(1)">Ir para Comprar Energia</button>
+        </div>
+
+        <div id="active-trade-box" class="trade-box" style="display: none;">
+            <img id="trade-img" src="" alt="Energia selecionada" class="trade-cover">
+            <div class="trade-body">
+                <span class="tag-live"><i class="fas fa-circle"></i> Lote Reservado</span>
+                <h2 id="trade-title"></h2>
+                <p id="trade-desc"></p>
+
+                <div class="trade-metrics">
+                    <div>
+                        <small>Capacidade</small>
+                        <strong id="trade-kwh"></strong>
+                    </div>
+                    <div>
+                        <small>Destino</small>
+                        <strong>Mercado Global Virtual</strong>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-vender-mercado" class="btn-sell-energy" onclick="venderNoMercado()">
+                    <i class="fas fa-arrow-trend-up"></i> Vender no mercado
+                </button>
+            </div>
+        </div>
+
+        <div id="loading-mercado" class="state-box" style="display: none;">
+            <div class="bolt-spinner"><i class="fas fa-bolt"></i></div>
+            <h3>A procurar liquidez no mercado...</h3>
+            <p>A encaminhar o seu lote para compradores da rede global.</p>
+        </div>
+
+        <div id="success-mercado" class="state-box success-card" style="display: none;">
+            <div class="success-badge"><i class="fas fa-check-circle"></i></div>
+            <h3>Venda concluída no mercado global de energia virtual</h3>
+            <p id="success-summary">A sua operação foi liquidada com sucesso e o ganho do dia foi registado.</p>
+            <button type="button" class="btn-primary-energy" onclick="location.href='{% url 'menu' %}'">
+                Voltar ao Menu
+            </button>
+        </div>
+    </section>
+</div>
+
+<style>
+    :root {
+        --bg-dark: #06101f;
+        --card-bg: #0d1d35;
+        --cyan: #00e5ff;
+        --emerald: #10b981;
+        --amber: #f59e0b;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg-dark) !important;
+        color: var(--text);
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .energy-app {
+        max-width: 480px;
+        margin: 0 auto;
+        min-height: 100vh;
+        padding: 18px 16px 36px;
+    }
+
+    .energy-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+    .back-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--card-bg);
+        color: var(--cyan);
+        text-decoration: none;
+        border: 1px solid rgba(0, 229, 255, 0.25);
+    }
+    .eyebrow {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: var(--cyan);
+    }
+    .energy-header h1 {
+        margin: 2px 0 0;
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    /* DUAS ABAS */
+    .energy-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        background: #0a172b;
+        padding: 6px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        margin-bottom: 18px;
+    }
+    .tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        padding: 12px 10px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+        background: linear-gradient(90deg, #00e5ff, #10b981);
+        color: #04101d;
+        box-shadow: 0 6px 18px rgba(0, 229, 255, 0.28);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    /* LISTA ABA 1 */
+    .energy-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .energy-item {
+        background: var(--card-bg);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 229, 255, 0.2);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    }
+    .energy-item img {
+        width: 100%;
+        height: 170px;
+        object-fit: cover;
+        display: block;
+    }
+    .energy-item-body {
+        padding: 16px;
+    }
+    .energy-item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+    .energy-item-top h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+    }
+    .kwh-pill {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--cyan);
+        background: rgba(0, 229, 255, 0.12);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+    .energy-item-body p {
+        margin: 0 0 14px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--muted);
+    }
+
+    .btn-buy, .btn-sell-energy, .btn-primary-energy, .btn-secondary-energy {
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        padding: 14px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-buy {
+        background: linear-gradient(90deg, #0284c7, #00e5ff);
+        color: #04101d;
+    }
+    .btn-sell-energy {
+        background: linear-gradient(90deg, #10b981, #059669);
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary-energy {
+        background: linear-gradient(90deg, #00e5ff, #10b981);
+        color: #04101d;
+        margin-top: 16px;
+    }
+    .btn-secondary-energy {
+        background: rgba(0, 229, 255, 0.14);
+        color: var(--cyan);
+        border: 1px solid rgba(0, 229, 255, 0.35);
+        margin-top: 12px;
+    }
+
+    /* ABA 2 */
+    .trade-box, .empty-box, .state-box {
+        background: var(--card-bg);
+        border-radius: 22px;
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        overflow: hidden;
+    }
+    .trade-cover {
+        width: 100%;
+        height: 195px;
+        object-fit: cover;
+        display: block;
+    }
+    .trade-body { padding: 18px; }
+    .tag-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.16);
+        padding: 5px 11px;
+        border-radius: 999px;
+    }
+    .trade-body h2 { margin: 10px 0 6px; font-size: 20px; font-weight: 900; }
+    .trade-body p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .trade-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        background: rgba(6, 16, 31, 0.65);
+        padding: 12px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+    }
+    .trade-metrics small { display: block; font-size: 10px; color: var(--muted); }
+    .trade-metrics strong { font-size: 12.5px; color: #fff; }
+
+    .empty-box, .state-box {
+        padding: 32px 22px;
+        text-align: center;
+    }
+    .empty-box i { font-size: 38px; color: var(--amber); margin-bottom: 10px; }
+    .bolt-spinner {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 229, 255, 0.14);
+        color: var(--cyan);
+        font-size: 30px;
+        animation: pulseBolt 1s infinite alternate;
+    }
+    .success-badge {
+        font-size: 46px;
+        color: var(--emerald);
+        margin-bottom: 10px;
+    }
+    .success-card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 900; color: #fff; }
+    .success-card p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.6; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseBolt { from { transform: scale(0.95); } to { transform: scale(1.12); } }
+</style>
+
+<script>
+    const ENERGIAS = [
+        {
+            id: 'solar',
+            nome: 'Energia Solar Fotovoltaica',
+            kwh: '120 kWh',
+            descricao: 'Geração limpa de pico diurno com alta liquidez para despacho rápido no mercado.',
+            img: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+            id: 'eolica',
+            nome: 'Energia Eólica Offshore',
+            kwh: '160 kWh',
+            descricao: 'Turbinas de fluxo contínuo ideais para compensação regional e contratos spot.',
+            img: 'https://www.pnnl.gov/sites/default/files/media/image/Offshore%20wind%20backbone_0.jpg'
+        },
+        {
+            id: 'hidrica',
+            nome: 'Energia Hidroelétrica',
+            kwh: '210 kWh',
+            descricao: 'Carga base estável com resposta imediata às variações de procura da rede.',
+            img: 'https://cdn.prod.website-files.com/632228541e0b3a3244b3319b/64306f0454a0a7f2e9b0255e_Water%20Energy%20-%20dam.jpg'
+        },
+        {
+            id: 'rede',
+            nome: 'Subestação & Rede Alta Tensão',
+            kwh: '260 kWh',
+            descricao: 'Bloco de transmissão sincronizado para liquidação em bolsas virtuais de energia.',
+            img: 'https://www.chintglobal.com/content/dam/chintsite/global/en/about-us/news-center/blog/chint-electrical-substation-featured-image-20210207.jpg'
+        }
+    ];
+
+    let loteComprado = null;
+
+    function renderEnergias() {
+        const list = document.getElementById('energy-list');
+        list.innerHTML = ENERGIAS.map(item => `
+            <article class="energy-item">
+                <img src="${item.img}" alt="${item.nome}" loading="lazy">
+                <div class="energy-item-body">
+                    <div class="energy-item-top">
+                        <h3>${item.nome}</h3>
+                        <span class="kwh-pill">${item.kwh}</span>
+                    </div>
+                    <p>${item.descricao}</p>
+                    <button type="button" class="btn-buy" onclick="comprarEnergia('${item.id}')">
+                        <i class="fas fa-cart-shopping"></i> Comprar
+                    </button>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    function switchTab(tabNumber) {
+        document.getElementById('tab-btn-1').classList.toggle('active', tabNumber === 1);
+        document.getElementById('tab-btn-2').classList.toggle('active', tabNumber === 2);
+        document.getElementById('aba-1-compras').classList.toggle('active', tabNumber === 1);
+        document.getElementById('aba-2-mercado').classList.toggle('active', tabNumber === 2);
+    }
+
+    function comprarEnergia(id) {
+        const item = ENERGIAS.find(e => e.id === id);
+        if (!item) return;
+
+        loteComprado = item;
+
+        document.getElementById('trade-img').src = item.img;
+        document.getElementById('trade-title').textContent = item.nome;
+        document.getElementById('trade-desc').textContent = item.descricao;
+        document.getElementById('trade-kwh').textContent = item.kwh;
+
+        document.getElementById('empty-portfolio').style.display = 'none';
+        document.getElementById('success-mercado').style.display = 'none';
+        document.getElementById('loading-mercado').style.display = 'none';
+        document.getElementById('active-trade-box').style.display = 'block';
+
+        const sellBtn = document.getElementById('btn-vender-mercado');
+        sellBtn.disabled = false;
+
+        switchTab(2);
+    }
+
+    function venderNoMercado() {
+        if (!loteComprado) return;
+
+        const sellBtn = document.getElementById('btn-vender-mercado');
+        sellBtn.disabled = true;
+
+        document.getElementById('active-trade-box').style.display = 'none';
+        document.getElementById('loading-mercado').style.display = 'block';
+
+        fetch("{% url 'process_task' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                energy_type: loteComprado.id,
+                volume: loteComprado.kwh,
+                action: 'sell_virtual_market'
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            setTimeout(() => {
+                document.getElementById('loading-mercado').style.display = 'none';
+                if (data.success) {
+                    const ganho = data.gain || data.reward;
+                    document.getElementById('success-summary').textContent = ganho
+                        ? `Lote ${loteComprado.nome} (${loteComprado.kwh}) liquidado. Ganho do dia: +${ganho} Kz.`
+                        : `Lote ${loteComprado.nome} (${loteComprado.kwh}) liquidado com sucesso no mercado global de energia virtual.`;
+                    document.getElementById('success-mercado').style.display = 'block';
+                } else {
+                    alert("A tarefa de hoje já foi concluída. Volte amanhã!");
+                    location.reload();
+                }
+            }, 1800);
+        })
+        .catch(() => {
+            setTimeout(() => {
+                document.getElementById('loading-mercado').style.display = 'none';
+                document.getElementById('success-mercado').style.display = 'block';
+            }, 1800);
+        });
+    }
+
+    renderEnergias();
+</script>
+{% endblock %}

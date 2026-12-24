@@ -1,0 +1,639 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Depósito Solar - energie_ss{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+    :root {
+        --solar-navy: #050d1a;
+        --card-bg: rgba(10, 25, 47, 0.88);
+        --card-border: rgba(0, 229, 255, 0.22);
+        --solar-gold: #f59e0b;
+        --neon-cyan: #00e5ff;
+        --solar-green: #10b981;
+        --text-light: #f8fafc;
+        --text-dim: #94a3b8;
+    }
+
+    html, body {
+        background: var(--solar-navy) !important;
+        color: var(--text-light);
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        width: 100%;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .solar-deposit-bg {
+        width: 100%;
+        min-height: 100vh;
+        background:
+            linear-gradient(180deg, rgba(5, 13, 26, 0.78) 0%, rgba(5, 13, 26, 0.94) 55%, rgba(3, 8, 18, 0.99) 100%),
+            url("https://static.vecteezy.com/system/resources/thumbnails/058/477/160/small_2x/solar-panels-glistening-under-a-golden-sunset-showcasing-renewable-energy-technology-in-a-serene-outdoor-setting-photo.jpeg") center / cover no-repeat fixed;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .main-container {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 0 15px 44px 15px;
+        z-index: 2;
+    }
+
+    /* HEADER */
+    .brand-header {
+        padding: 22px 0 14px 0;
+        text-align: center;
+        position: relative;
+    }
+    .back-menu-btn {
+        position: absolute;
+        left: 0;
+        top: 24px;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        color: var(--neon-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+    .brand-logo {
+        font-weight: 900;
+        font-size: 30px;
+        color: #fff;
+        margin: 0;
+        letter-spacing: -0.8px;
+        text-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+    .brand-logo i { color: var(--solar-gold); }
+    .brand-subtitle {
+        font-size: 9.5px;
+        letter-spacing: 2px;
+        color: var(--neon-cyan);
+        font-weight: 800;
+        margin: 4px 0 0 0;
+        text-transform: uppercase;
+    }
+
+    /* STEPPER */
+    .stepper-bar {
+        display: flex;
+        padding: 14px;
+        justify-content: space-between;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        margin-bottom: 18px;
+        backdrop-filter: blur(10px);
+    }
+    .step-item {
+        font-size: 10px;
+        text-align: center;
+        color: var(--text-dim);
+        font-weight: 700;
+        flex: 1;
+    }
+    .step-item i {
+        font-size: 14px;
+        display: block;
+        margin-bottom: 6px;
+        color: var(--text-dim);
+    }
+    .step-item.active { color: #fff; }
+    .step-item.active i {
+        color: var(--solar-gold);
+        filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.75));
+    }
+
+    /* CARDS */
+    .card-ui {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 20px;
+        padding: 18px;
+        margin-bottom: 16px;
+        backdrop-filter: blur(10px);
+    }
+    .balance-label {
+        font-size: 11px;
+        color: var(--solar-gold);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+    .balance-value {
+        font-size: 26px;
+        font-weight: 900;
+        color: #fff;
+        margin-top: 4px;
+    }
+
+    /* INPUTS */
+    .input-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: block;
+        color: #f1f5f9;
+    }
+    .amount-input-wrapper {
+        background: rgba(4, 11, 22, 0.72);
+        border: 2px solid var(--card-border);
+        border-radius: 16px;
+        padding: 13px 16px;
+        display: flex;
+        align-items: center;
+        transition: border-color 0.2s;
+    }
+    .amount-input-wrapper:focus-within { border-color: var(--solar-gold); }
+    .amount-input-wrapper input {
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 900;
+        width: 100%;
+    }
+    .kz-tag {
+        color: var(--solar-gold);
+        font-weight: 900;
+        margin-left: 10px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    /* VALORES RÁPIDOS */
+    .values-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+    }
+    .val-btn {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        padding: 12px 5px;
+        border-radius: 12px;
+        color: #fff;
+        font-weight: 700;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .val-btn.active {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        color: #050d1a;
+        border-color: var(--solar-gold);
+        box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+
+    /* CANAIS DE PAGAMENTO */
+    .method-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        padding: 15px;
+        margin-bottom: 11px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .method-card.active {
+        border-color: var(--solar-gold);
+        background: rgba(245, 158, 11, 0.12);
+        border-width: 2px;
+    }
+    .method-card .icon-area {
+        width: 44px;
+        height: 44px;
+        background: rgba(0, 229, 255, 0.12);
+        border: 1px solid rgba(0, 229, 255, 0.28);
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .method-card i { font-size: 19px; color: var(--neon-cyan); }
+
+    /* DETALHES DO CANAL */
+    .payment-details { display: none; margin-top: 16px; }
+    .detail-field-label {
+        font-size: 11px;
+        color: var(--text-dim);
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-top: 10px;
+    }
+    .copy-panel {
+        background: rgba(4, 11, 22, 0.8);
+        padding: 11px 12px;
+        border-radius: 12px;
+        margin-top: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--card-border);
+    }
+    .copy-text {
+        font-size: 13px;
+        color: #fff;
+        word-break: break-all;
+        font-family: monospace;
+        font-weight: 700;
+    }
+    .btn-copy {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        border: none;
+        padding: 8px 13px;
+        border-radius: 9px;
+        font-size: 11px;
+        font-weight: 900;
+        cursor: pointer;
+        color: #050d1a;
+        flex-shrink: 0;
+    }
+
+    /* BOTÕES */
+    .btn-glow {
+        width: 100%;
+        padding: 16px;
+        border-radius: 16px;
+        border: none;
+        background: linear-gradient(90deg, #0284c7, #00e5ff);
+        color: #04101d;
+        font-weight: 900;
+        font-size: 14px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(0, 229, 255, 0.28);
+        margin-top: 16px;
+    }
+    .btn-glow:disabled {
+        background: rgba(30, 41, 59, 0.85);
+        color: #64748b;
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+
+    /* COMPROVATIVO */
+    .upload-box {
+        border: 2px dashed rgba(0, 229, 255, 0.35);
+        padding: 28px 18px;
+        text-align: center;
+        border-radius: 20px;
+        margin-top: 10px;
+        background: rgba(4, 11, 22, 0.55);
+    }
+    .upload-box i { font-size: 30px; color: var(--solar-gold); margin-bottom: 10px; }
+
+    /* SUCESSO */
+    .prosperity-msg { text-align: center; padding: 40px 10px; }
+    .success-icon { font-size: 64px; color: var(--solar-green); margin-bottom: 18px; }
+</style>
+
+<div class="solar-deposit-bg">
+    <div class="main-container">
+        <header class="brand-header">
+            <a href="{% url 'menu' %}" class="back-menu-btn" aria-label="Voltar ao menu">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="brand-logo"><i class="fas fa-solar-panel"></i> energie_ss</h1>
+            <p class="brand-subtitle">CENTRAL SOLAR • DEPÓSITO</p>
+        </header>
+
+        {% if deposit_success %}
+            <div class="prosperity-msg card-ui">
+                <div class="success-icon"><i class="fas fa-bolt"></i></div>
+                <h2 style="font-weight: 900; margin: 0 0 10px 0;">Depósito Solar Enviado!</h2>
+                <p style="color: var(--text-dim); font-size: 13.5px; line-height: 1.55; margin-bottom: 24px;">
+                    Aguarde a validação da nossa equipa financeira. Assim que aprovado, o saldo ficará disponível na sua rede.
+                </p>
+                <a href="{% url 'menu' %}" class="btn-glow" style="display:block; text-decoration:none; text-align:center;">
+                    Voltar ao Início
+                </a>
+            </div>
+        {% else %}
+            <div class="stepper-bar">
+                <div class="step-item active" id="step-i-1"><i class="fas fa-bolt"></i> QUANTIA</div>
+                <div class="step-item" id="step-i-2"><i class="fas fa-solar-panel"></i> CANAL</div>
+                <div class="step-item" id="step-i-3"><i class="fas fa-shield-check"></i> CONFIRMAR</div>
+            </div>
+
+            <form id="deposit-form" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="amount" id="final_amount_kz">
+                <input type="hidden" name="payment_method" id="id_payment_method">
+
+                <!-- ETAPA 1: QUANTIA -->
+                <div id="step-1">
+                    <div class="card-ui">
+                        <span class="balance-label"><i class="fas fa-battery-full"></i> Saldo Disponível</span>
+                        <div class="balance-value">{{ user.available_balance|default:"0.00" }} Kz</div>
+                    </div>
+
+                    <div class="card-ui">
+                        <label class="input-label" for="kz-input">Quanto deseja carregar?</label>
+                        <div class="amount-input-wrapper">
+                            <input type="number" id="kz-input" placeholder="0" step="1" inputmode="numeric">
+                            <span class="kz-tag">Kz (AOA)</span>
+                        </div>
+
+                        <div class="values-grid">
+                            {% for val in level_deposits_list %}
+                                <button type="button" class="val-btn" data-val="{{ val }}">{{ val }} Kz</button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button type="button" class="btn-glow" id="go-to-2" disabled>Avançar</button>
+                </div>
+
+                <!-- ETAPA 2: 3 CANAIS DE PAGAMENTO -->
+                <div id="step-2" style="display: none;">
+                    <label class="input-label">Selecione o Canal de Pagamento</label>
+
+                    <!-- 1. VIA EXPRESS -->
+                    <div class="method-card" data-method="express">
+                        <div class="icon-area"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                        <div>
+                            <div style="font-weight: 800; font-size: 15px;">Via Express</div>
+                            <div style="font-size: 11px; color: var(--text-dim);">Número do Express e titular</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. PAGAMENTO POR ENTIDADE -->
+                    <div class="method-card" data-method="entidade">
+                        <div class="icon-area"><i class="fa-solid fa-hashtag"></i></div>
+                        <div>
+                            <div style="font-weight: 800; font-size: 15px;">Pagamento por Entidade</div>
+                            <div style="font-size: 11px; color: var(--text-dim);">Entidade, referência e nome</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. PAGAMENTO POR IBAN -->
+                    <div class="method-card" data-method="iban">
+                        <div class="icon-area"><i class="fa-solid fa-building-columns"></i></div>
+                        <div>
+                            <div style="font-weight: 800; font-size: 15px;">Pagamento por IBAN</div>
+                            <div style="font-size: 11px; color: var(--text-dim);">Banco, titular e IBAN</div>
+                        </div>
+                    </div>
+
+                    <!-- DETALHES 1: VIA EXPRESS -->
+                    <div id="express-details" class="payment-details">
+                        {% if express_accounts %}
+                            {% for item in express_accounts %}
+                            <div class="card-ui">
+                                <div class="detail-field-label">Número do Express</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="exp-num-{{ forloop.counter }}">{{ item.express_number|default:item.IBAN }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('exp-num-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Nome do Titular</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="exp-tit-{{ forloop.counter }}">{{ item.account_holder_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('exp-tit-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% elif usdt_wallets %}
+                            {% for wallet in usdt_wallets %}
+                            <div class="card-ui">
+                                <div class="detail-field-label">Número do Express</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="exp-fb-num-{{ forloop.counter }}">{{ wallet.IBAN }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('exp-fb-num-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Nome do Titular</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="exp-fb-tit-{{ forloop.counter }}">{{ wallet.account_holder_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('exp-fb-tit-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- DETALHES 2: PAGAMENTO POR ENTIDADE -->
+                    <div id="entidade-details" class="payment-details">
+                        {% if entity_payments %}
+                            {% for ent in entity_payments %}
+                            <div class="card-ui">
+                                <div class="detail-field-label">Entidade</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="ent-cod-{{ forloop.counter }}">{{ ent.entity_code|default:ent.bank_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('ent-cod-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Número de Referência</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="ent-ref-{{ forloop.counter }}">{{ ent.reference_number|default:ent.IBAN }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('ent-ref-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Nome</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="ent-nom-{{ forloop.counter }}">{{ ent.account_holder_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('ent-nom-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% elif usdt_wallets %}
+                            {% for wallet in usdt_wallets %}
+                            <div class="card-ui">
+                                <div class="detail-field-label">Entidade</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="ent-fb-cod-{{ forloop.counter }}">{{ wallet.bank_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('ent-fb-cod-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Número de Referência</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="ent-fb-ref-{{ forloop.counter }}">{{ wallet.IBAN }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('ent-fb-ref-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Nome</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="ent-fb-nom-{{ forloop.counter }}">{{ wallet.account_holder_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('ent-fb-nom-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- DETALHES 3: PAGAMENTO POR IBAN -->
+                    <div id="iban-details" class="payment-details">
+                        {% if iban_accounts %}
+                            {% for bank in iban_accounts %}
+                            <div class="card-ui">
+                                <div class="detail-field-label">Nome do Banco</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="iban-bank-{{ forloop.counter }}">{{ bank.bank_name|default:"Banco" }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('iban-bank-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Titular da Conta</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="iban-holder-{{ forloop.counter }}">{{ bank.account_holder_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('iban-holder-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">IBAN</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="iban-num-{{ forloop.counter }}">{{ bank.IBAN }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('iban-num-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% elif pix_accounts %}
+                            {% for bank in pix_accounts %}
+                            <div class="card-ui">
+                                <div class="detail-field-label">Nome do Banco</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="iban-fb-bank-{{ forloop.counter }}">{{ bank.bank_name|default:"Banco" }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('iban-fb-bank-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">Titular da Conta</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="iban-fb-holder-{{ forloop.counter }}">{{ bank.account_holder_name }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('iban-fb-holder-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                                <div class="detail-field-label">IBAN</div>
+                                <div class="copy-panel">
+                                    <span class="copy-text" id="iban-fb-num-{{ forloop.counter }}">{{ bank.IBAN }}</span>
+                                    <button type="button" class="btn-copy" onclick="copyData('iban-fb-num-{{ forloop.counter }}', this)">COPIAR</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <button type="button" class="btn-glow" id="go-to-3" disabled>Já fiz o pagamento</button>
+                </div>
+
+                <!-- ETAPA 3: CONFIRMAÇÃO -->
+                <div id="step-3" style="display: none;">
+                    <div class="card-ui" style="border-color: var(--solar-gold);">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="balance-label">Total a Depositar:</span>
+                            <span style="color: #fff; font-size: 20px; font-weight: 900;" id="conf-kz">0 Kz</span>
+                        </div>
+                    </div>
+
+                    <div class="card-ui">
+                        <label class="input-label">Anexar Comprovativo Digital</label>
+                        <div class="upload-box" onclick="document.getElementById('proof-file').click()" style="cursor:pointer;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <div id="file-name" style="font-size: 13px; color: var(--text-dim); font-weight: 600;">Carregar imagem do recibo</div>
+                            <input type="file" name="proof_of_payment" id="proof-file" hidden accept="image/*" required>
+                        </div>
+
+                        <label class="input-label" style="margin-top: 18px;">Nome do Titular da Conta de Origem</label>
+                        <div class="amount-input-wrapper">
+                            <input type="text" name="payer_name" placeholder="Nome de quem enviou" required style="font-size: 15px; font-weight:600;">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-glow" style="background: linear-gradient(90deg, #10b981, #059669); color: #fff;">
+                        Confirmar Depósito
+                    </button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const kzInput = document.getElementById('kz-input');
+        const next1 = document.getElementById('go-to-2');
+
+        if (kzInput && next1) {
+            kzInput.addEventListener('input', () => {
+                const val = parseFloat(kzInput.value) || 0;
+                document.getElementById('final_amount_kz').value = val;
+                next1.disabled = val <= 0;
+            });
+        }
+
+        document.querySelectorAll('.val-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                kzInput.value = btn.dataset.val;
+                kzInput.dispatchEvent(new Event('input'));
+                document.querySelectorAll('.val-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.method-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+
+                const method = card.dataset.method;
+                document.getElementById('id_payment_method').value = method;
+
+                document.querySelectorAll('.payment-details').forEach(d => d.style.display = 'none');
+                const targetDetail = document.getElementById(`${method}-details`);
+                if (targetDetail) targetDetail.style.display = 'block';
+
+                document.getElementById('go-to-3').disabled = false;
+            });
+        });
+
+        const go2 = document.getElementById('go-to-2');
+        if (go2) go2.onclick = () => switchStep(2);
+
+        const go3 = document.getElementById('go-to-3');
+        if (go3) go3.onclick = () => {
+            const valInput = parseFloat(kzInput.value) || 0;
+            document.getElementById('conf-kz').innerText = valInput.toLocaleString('pt-BR') + " Kz";
+            switchStep(3);
+        };
+
+        function switchStep(n) {
+            document.querySelectorAll('[id^="step-"]').forEach(s => s.style.display = 'none');
+            document.getElementById(`step-${n}`).style.display = 'block';
+            document.querySelectorAll('.step-item').forEach((it, idx) => {
+                it.classList.toggle('active', idx < n);
+            });
+            window.scrollTo(0, 0);
+        }
+
+        const proofFile = document.getElementById('proof-file');
+        if (proofFile) {
+            proofFile.onchange = function () {
+                if (this.files[0]) {
+                    document.getElementById('file-name').innerHTML = "<span style='color:#10b981;'>✅ " + this.files[0].name + "</span>";
+                }
+            };
+        }
+    });
+
+    function copyData(id, btn) {
+        const textElement = document.getElementById(id);
+        const text = (textElement.innerText || textElement.textContent).trim();
+        navigator.clipboard.writeText(text).then(() => {
+            if (btn) {
+                const prev = btn.innerText;
+                btn.innerText = "COPIADO";
+                setTimeout(() => { btn.innerText = prev; }, 1400);
+            }
+        });
+    }
+</script>
+{% endblock %}

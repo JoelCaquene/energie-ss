@@ -1,0 +1,429 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>energie_ss</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root { 
+            --primary: #1cbd6f; 
+            --bg-light: #e6f2ff; 
+            --input-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #0f2942;
+            --text-muted: #4b6584;
+            --border-color: rgba(255, 255, 255, 0.85);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background:
+                radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.92) 0%, rgba(219, 239, 255, 0.65) 35%, rgba(56, 152, 255, 0.28) 72%, rgba(14, 76, 146, 0.45) 100%),
+                linear-gradient(160deg, #d8ecff 0%, #7cc0ff 55%, #1d6fd8 100%);
+            color: var(--text-main); 
+            min-height: 100vh; 
+            overflow-y: auto;  
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* TELA DE LOADING PROCESSANDO COM CONTADOR E FUNDO DE ENERGIA */
+        #loader {
+            position: fixed; 
+            inset: 0; 
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(194, 228, 255, 0.95) 60%, rgba(30, 111, 214, 0.98) 100%); 
+            z-index: 1000;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            overflow: hidden;
+        }
+        .loader-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url("https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: blur(6px);
+            opacity: 0.22;
+            transform: scale(1.1);
+            z-index: -1;
+        }
+        .energy-loader-icon {
+            font-size: 64px; 
+            color: var(--primary);
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 12px rgba(28, 189, 111, 0.55));
+            animation: energyPulse 1.2s infinite ease-in-out;
+        }
+        @keyframes energyPulse {
+            0% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.18); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.85; }
+        }
+
+        /* HEADER SUPER COMPACTO */
+        .top-nav { 
+            width: 100%;
+            max-width: 420px;
+            padding: 10px 20px 0px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        
+        .lang-container {
+            align-self: flex-end; 
+            background: rgba(255, 255, 255, 0.86); 
+            border: 1px solid var(--border-color);
+            border-radius: 20px; 
+            padding: 4px 12px; 
+            display: flex; 
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.65);
+        }
+        .lang-container i { color: var(--text-muted); font-size: 14px; }
+        .lang-container select { 
+            background: transparent; border: none; color: var(--text-main); font-size: 13px; 
+            font-weight: 600; outline: none; cursor: pointer;
+        }
+
+        /* CARROSSEL DE IMAGENS DE ENERGIA NO LOCAL DO LOGOTIPO */
+        .logo-box { 
+            text-align: center; 
+            margin: 8px 0 4px 0; 
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .energy-slider {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 150px;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15, 76, 146, 0.25), 0 0 18px rgba(255, 255, 255, 0.75);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            background: #0f172a;
+        }
+
+        .energy-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease-in-out, transform 4s linear;
+        }
+
+        .energy-slide.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .platform-subtitle {
+            font-size: 17px;
+            font-weight: 700;
+            color: #09223a;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.95);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .platform-subtitle i {
+            color: var(--primary);
+            font-size: 15px;
+        }
+
+        /* WRAPPER PRINCIPAL SEM ESPAÇO MORTO */
+        .main-form-wrapper {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            padding: 0 24px;
+        }
+
+        /* CARD DE REGISTRO UNIFICADO */
+        .register-card {
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        h2 { 
+            font-size: 13px; 
+            text-align: center; 
+            color: var(--text-muted); 
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+            margin-bottom: 5px; 
+        }
+
+        .input-row {
+            display: flex; 
+            align-items: center; 
+            background: var(--input-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 16px; 
+            height: 52px;
+            overflow: hidden;
+            padding: 0 15px;
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.35);
+            transition: all 0.3s ease;
+        }
+        .input-row:focus-within { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(28, 189, 111, 0.2), 0 0 16px rgba(255, 255, 255, 0.8);
+            background: #ffffff;
+        }
+
+        .input-row i.input-icon { color: #0f172a; font-size: 18px; margin-right: 12px; width: 24px; text-align: center; }
+        
+        input {
+            flex: 1; background: transparent; border: none; color: var(--text-main);
+            padding: 10px 0; font-size: 15px; outline: none; width: 100%;
+        }
+        input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+        .eye-btn { color: var(--text-muted); cursor: pointer; padding-left: 10px; font-size: 18px; }
+
+        .agreement-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-main);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+        .agreement-box input { width: auto; accent-color: var(--primary); }
+
+        /* BOTÕES DIRETOS SEM DISTANCIAMENTO EXAGERADO */
+        .footer-nav {
+            width: 100%;
+            display: flex; 
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-reg {
+            width: 100%;
+            height: 52px; 
+            background: var(--primary);
+            border: none; 
+            border-radius: 16px; 
+            color: #fff; 
+            font-weight: 600;
+            font-size: 17px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(28, 189, 111, 0.35), 0 0 14px rgba(255, 255, 255, 0.55);
+            transition: transform 0.2s;
+        }
+        .btn-reg:active { transform: scale(0.98); }
+
+        .login-redirect {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-main);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+            margin-bottom: 15px;
+        }
+        .login-redirect a {
+            color: #095c36;
+            text-decoration: none;
+            font-weight: 700;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="loader-bg"></div>
+    <i class="fa-solid fa-bolt energy-loader-icon"></i>
+    <div id="perc" style="margin-top: 20px; font-weight: 700; color: var(--primary); font-size: 22px; text-shadow: 0 0 10px rgba(255,255,255,0.95);">0%</div>
+</div>
+
+<nav class="top-nav">
+    <div class="lang-container">
+        <i class="fa-solid fa-globe"></i>
+        <select id="lang-select" onchange="updateLang()">
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+            <option value="zh">ZH</option>
+        </select>
+    </div>
+    <div class="logo-box">
+        <div class="energy-slider" id="energySlider">
+            <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=85" alt="Energia Solar" class="energy-slide active">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=800&q=85" alt="Energia Eólica" class="energy-slide">
+            <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=800&q=85" alt="Rede Elétrica" class="energy-slide">
+            <img src="https://images.unsplash.com/photo-1548337138-e87d889cc369?auto=format&fit=crop&w=800&q=85" alt="Energia Limpa" class="energy-slide">
+        </div>
+        <div class="platform-subtitle">
+            <i class="fa-solid fa-bolt"></i>
+            <span>ENERGIE SS</span>
+        </div>
+    </div>
+</nav>
+
+<form method="post" id="regForm" class="main-form-wrapper">
+    {% csrf_token %}
+    
+    <div class="register-card">
+        <h2 id="t-title"></h2>
+        
+        <div class="input-row">
+            <i class="fa-solid fa-phone input-icon"></i>
+            <input type="text" name="phone_number" id="p-phone" placeholder="Número de celular" required inputmode="numeric">
+        </div>
+
+        <div class="input-row">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" name="password" id="pass" placeholder="Senha de login" required>
+            <i class="fa-solid fa-eye eye-btn" onclick="toggle('pass')"></i>
+        </div>
+
+        <div class="input-row">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" name="confirm_password" id="conf" placeholder="Confirmar Senha" required>
+            <i class="fa-solid fa-eye eye-btn" onclick="toggle('conf')"></i>
+        </div>
+
+        <div class="input-row">
+            <i class="fa-solid fa-user-plus input-icon"></i>
+            <input type="text" name="invited_by_code" id="p-inv" placeholder="Código de convite" value="{{ request.GET.invite|default:'' }}">
+        </div>
+
+        <div class="agreement-box">
+            <input type="checkbox" id="agree" checked required>
+            <label id="t-agree" for="agree">ACORDO DE PRIVACIDADE DO USÚARIO</label>
+        </div>
+    </div>
+
+    <div class="footer-nav">
+        <button type="button" class="btn-reg" onclick="submitForm()">
+            <span id="t-btn">Cadastre-se</span>
+        </button>
+        
+        <div class="login-redirect">
+            <span id="t-have-account">Já tem uma conta ?</span>
+            <a href="{% url 'login' %}" id="t-go-login">Ir para login</a>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Troca automática das imagens de energia a cada 4 segundos
+    const slides = document.querySelectorAll('.energy-slide');
+    let currentSlide = 0;
+
+    setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+    }, 4000);
+
+    const texts = {
+        pt: { 
+            title: "Conclua a tarefa,Você ganhará comissões generosas", 
+            phone: "Número de celular", 
+            pass: "Senha", 
+            conf: "Confirmar senha", 
+            inv: "Código de convite", 
+            btn: "Cadastre-se",
+            agree: "Acordo de privacidade do usuário",
+            haveAccount: "Já tem uma conta ?",
+            goLogin: "Ir para login"
+        },
+        en: { 
+            title: "Complete the task, You will earn generous commissions", 
+            phone: "Mobile Number", 
+            pass: "Login Password", 
+            conf: "Withdrawal Password", 
+            inv: "Invitation Code", 
+            btn: "Register",
+            agree: "User Privacy Agreement",
+            haveAccount: "Already have an account?",
+            goLogin: "Go to login"
+        },
+        zh: { 
+            title: "完成任务，您将获得丰厚的佣金", 
+            phone: "手机号码", 
+            pass: "登录密码", 
+            conf: "提现密码", 
+            inv: "邀请码", 
+            btn: "注册",
+            agree: "用户隐私协议",
+            haveAccount: "已有账号？",
+            goLogin: "去登录"
+        }
+    };
+
+    function updateLang() {
+        const l = document.getElementById('lang-select').value;
+        
+        document.getElementById('t-title').innerText = texts[l].title;
+        document.getElementById('t-btn').innerText = texts[l].btn;
+        document.getElementById('t-agree').innerText = texts[l].agree;
+        document.getElementById('t-have-account').innerText = texts[l].haveAccount;
+        document.getElementById('t-go-login').innerText = texts[l].goLogin;
+        
+        document.getElementById('p-phone').placeholder = texts[l].phone;
+        document.getElementById('pass').placeholder = texts[l].pass;
+        document.getElementById('conf').placeholder = texts[l].conf;
+        document.getElementById('p-inv').placeholder = texts[l].inv;
+    }
+
+    const phoneInput = document.getElementById('p-phone');
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value;
+        e.target.value = value.replace(/\D/g, '');
+    });
+
+    window.onload = () => {
+        let c = 0;
+        let i = setInterval(() => {
+            c += Math.floor(Math.random() * 10) + 5;
+            if(c >= 100) {
+                clearInterval(i);
+                document.getElementById('perc').innerText = "100%";
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 200);
+            } else { document.getElementById('perc').innerText = c + "%"; }
+        }, 40);
+    };
+
+    function toggle(id) {
+        const x = document.getElementById(id);
+        x.type = x.type === "password" ? "text" : "password";
+    }
+
+    function submitForm() {
+        if(document.getElementById('regForm').reportValidity()) {
+            document.getElementById('regForm').submit();
+        }
+    }
+</script>
+
+</body>
+</html>

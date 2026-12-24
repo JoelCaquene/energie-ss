@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Níveis de Energia | energie_ss{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --solar-navy: #071324;
+        --solar-panel: rgba(10, 25, 47, 0.90);
+        --solar-soft: rgba(15, 34, 61, 0.85);
+        --solar-gold: #f59e0b;
+        --solar-cyan: #00e5ff;
+        --solar-green: #10b981;
+        --text-light: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-solar: rgba(0, 229, 255, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+        background: var(--solar-navy) !important;
+        color: var(--text-light);
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        padding-bottom: 80px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 500px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 0 14px 40px;
+        overflow-x: hidden;
+        background:
+            linear-gradient(180deg, rgba(7, 19, 36, 0.78) 0%, rgba(7, 19, 36, 0.94) 48%, rgba(4, 11, 22, 0.99) 100%),
+            url("https://static.vecteezy.com/system/resources/thumbnails/058/477/160/small_2x/solar-panels-glistening-under-a-golden-sunset-showcasing-renewable-energy-technology-in-a-serene-outdoor-setting-photo.jpeg") center / cover no-repeat fixed;
+    }
+
+    /* TOP NAVBAR */
+    .top-navbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 2px 14px;
+    }
+    .top-navbar a {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--solar-cyan);
+        font-size: 16px;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(0, 229, 255, 0.2);
+    }
+    .top-navbar h1 {
+        flex: 1;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #ffffff;
+    }
+
+    .lang-selector-container {
+        display: flex;
+        align-items: center;
+    }
+    .lang-select {
+        border: 1px solid var(--border-solar);
+        background: var(--solar-soft);
+        padding: 7px 9px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #ffffff;
+        outline: none;
+        cursor: pointer;
+        font-family: 'Poppins', sans-serif;
+    }
+    .lang-select option {
+        background: #0c1b33;
+        color: #ffffff;
+    }
+
+    /* 1. BOTÕES DE AÇÃO: RECARREGAR / SAQUE */
+    .action-buttons-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 18px;
+        width: 100%;
+    }
+    .btn-action-top {
+        padding: 14px 10px;
+        border-radius: 14px;
+        border: none;
+        font-size: 12.5px;
+        font-weight: 800;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.18s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .btn-action-top:active { transform: scale(0.97); }
+    .btn-action-top.deposit {
+        background: linear-gradient(90deg, #0284c7, #00e5ff);
+        color: #04101d;
+        box-shadow: 0 6px 18px rgba(0, 229, 255, 0.25);
+    }
+    .btn-action-top.withdraw {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        color: #071324;
+        box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    /* 2. LISTA DE CARDS COMPACTOS COM TODAS AS INFORMAÇÕES EM ORDEM */
+    .plan-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .energy-plan-card {
+        background: var(--solar-panel);
+        border: 1px solid var(--border-solar);
+        border-radius: 18px;
+        padding: 13px 14px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .energy-plan-card.active-plan {
+        border: 1.5px solid var(--solar-green);
+        box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Topo do card */
+    .plan-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .card-left-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .badge-icon-box {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(0, 229, 255, 0.16));
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--solar-gold);
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .meta-text-block {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .plan-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .plan-stars {
+        display: flex;
+        gap: 3px;
+        margin-top: 2px;
+        color: var(--solar-gold);
+        font-size: 10px;
+    }
+
+    .plan-deposit-pill {
+        background: rgba(0, 229, 255, 0.14);
+        border: 1px solid rgba(0, 229, 255, 0.35);
+        color: var(--solar-cyan);
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 10px;
+        border-radius: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* Grade compacta com todos os dados em ordem */
+    .plan-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        background: rgba(5, 13, 26, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 9px 6px;
+        text-align: center;
+    }
+    .metric-cell small {
+        display: block;
+        font-size: 9px;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .metric-cell strong {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .metric-cell strong.gain { color: #34d399; }
+
+    /* Botão Activar / Plano Activo */
+    .plan-action-form {
+        margin: 0;
+        width: 100%;
+    }
+    .btn-activate-plan {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: none;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: transform 0.15s ease;
+    }
+    .btn-activate-plan:active { transform: scale(0.98); }
+    .btn-activate-plan.buy {
+        background: linear-gradient(90deg, #10b981, #059669);
+        color: #ffffff;
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+    .btn-activate-plan.owned {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="container">
+    <div class="top-navbar">
+        <a href="{% url 'menu' %}" aria-label="Voltar ao menu"><i class="fas fa-arrow-left"></i></a>
+        <h1 data-i18n="nav_title">Níveis de Energia</h1>
+
+        <div class="lang-selector-container">
+            <select id="jsLangSelect" class="lang-select" aria-label="Idioma">
+                <option value="pt">PT</option>
+                <option value="en">EN</option>
+                <option value="zh">ZH</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- BOTÕES: RECARREGAR / SAQUE -->
+    <div class="action-buttons-row">
+        <a href="{% url 'deposito' %}" class="btn-action-top deposit">
+            <i class="fas fa-circle-plus"></i>
+            <span data-i18n="btn_deposit">Recarregar</span>
+        </a>
+        <a href="{% url 'saque' %}" class="btn-action-top withdraw">
+            <i class="fas fa-wallet"></i>
+            <span data-i18n="btn_withdraw">Saque</span>
+        </a>
+    </div>
+
+    <!-- CARDS COMPACTOS COM TODAS AS INFORMAÇÕES E BOTÃO ACTIVAR -->
+    <div class="plan-list">
+        {% for level in levels %}
+        <div class="energy-plan-card {% if level.id in user_levels %}active-plan{% endif %}">
+
+            <div class="plan-card-top">
+                <div class="card-left-info">
+                    <div class="badge-icon-box">
+                        <i class="fas fa-solar-panel"></i>
+                    </div>
+                    <div class="meta-text-block">
+                        <span class="plan-name">{{ level.name }}</span>
+                        <div class="plan-stars">
+                            <i class="fas fa-bolt"></i>
+                            {% if forloop.counter > 1 %}<i class="fas fa-bolt"></i>{% endif %}
+                            {% if forloop.counter > 2 %}<i class="fas fa-bolt"></i>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="plan-deposit-pill">
+                    {{ level.deposit_value }} Kz
+                </div>
+            </div>
+
+            <!-- TODAS AS INFORMAÇÕES EM ORDEM E COMPACTAS -->
+            <div class="plan-metrics-grid">
+                <div class="metric-cell">
+                    <small data-i18n="lbl_cycle">Ciclo</small>
+                    <strong>{{ level.cycle|default:365 }} <span data-i18n="word_days">Dias</span></strong>
+                </div>
+                <div class="metric-cell">
+                    <small data-i18n="lbl_daily">Diário</small>
+                    <strong class="gain">+{{ level.daily_gain }}</strong>
+                </div>
+                <div class="metric-cell">
+                    <small data-i18n="lbl_monthly">Mensal</small>
+                    <strong class="gain">+{{ level.monthly_gain }}</strong>
+                </div>
+                <div class="metric-cell">
+                    <small data-i18n="lbl_yearly">Anual</small>
+                    <strong class="gain">+{{ level.yearly_gain }}</strong>
+                </div>
+            </div>
+
+            {% if level.id in user_levels %}
+                <button type="button" class="btn-activate-plan owned" disabled>
+                    <i class="fas fa-check-circle"></i>
+                    <span data-i18n="btn_active">Plano Activo</span>
+                </button>
+            {% else %}
+                <form method="post" action="{% url 'nivel' %}" class="plan-action-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="level_id" value="{{ level.id }}">
+                    <button type="submit" class="btn-activate-plan buy">
+                        <i class="fas fa-bolt"></i>
+                        <span data-i18n="btn_activate">Activar</span>
+                    </button>
+                </form>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    const translations = {
+        pt: {
+            nav_title: "Níveis de Energia",
+            btn_deposit: "Recarregar",
+            btn_withdraw: "Saque",
+            lbl_cycle: "Ciclo",
+            lbl_daily: "Diário",
+            lbl_monthly: "Mensal",
+            lbl_yearly: "Anual",
+            btn_active: "Plano Activo",
+            btn_activate: "Activar",
+            word_days: "Dias"
+        },
+        en: {
+            nav_title: "Energy Levels",
+            btn_deposit: "Recharge",
+            btn_withdraw: "Withdraw",
+            lbl_cycle: "Cycle",
+            lbl_daily: "Daily",
+            lbl_monthly: "Monthly",
+            lbl_yearly: "Yearly",
+            btn_active: "Active Plan",
+            btn_activate: "Activate",
+            word_days: "Days"
+        },
+        zh: {
+            nav_title: "能源等级",
+            btn_deposit: "充值",
+            btn_withdraw: "提现",
+            lbl_cycle: "周期",
+            lbl_daily: "每日",
+            lbl_monthly: "每月",
+            lbl_yearly: "年度",
+            btn_active: "已激活计划",
+            btn_activate: "激活",
+            word_days: "天"
+        }
+    };
+
+    function changeLanguage(lang) {
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            if (translations[lang] && translations[lang][key]) {
+                element.innerText = translations[lang][key];
+            }
+        });
+    }
+
+    document.getElementById('jsLangSelect').addEventListener('change', function() {
+        changeLanguage(this.value);
+    });
+</script>
+{% endblock %}
