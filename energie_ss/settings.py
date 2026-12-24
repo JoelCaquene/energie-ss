@@ -52,7 +52,7 @@ if not DEBUG:
         ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 # Forçar abertura principal com www
-PREPEND_WWW = True
+PREPEND_WWW = False
 
 # Application definition
 INSTALLED_APPS = [
