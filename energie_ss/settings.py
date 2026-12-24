@@ -23,9 +23,9 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 
 # 1. Inicializa a lista com os domínios fixos (Locais e Produção)
 ALLOWED_HOSTS = [
-    'empresa-energie_ss.com',          # O teu domínio principal
-    'www.empresa-energie_ss.com',      # Versão com www
-    'energie_ss-ybs2.onrender.com',    # O link padrão do Render (útil para testes)
+    'www.energie-ss.com',              # O teu domínio principal (com www)
+    'energie-ss.com',                  # Domínio raiz
+    'energie-sss.onrender.com',        # O link padrão do Render (útil para testes)
     '127.0.0.1',
     'localhost',
 ]
@@ -50,6 +50,9 @@ if not DEBUG:
     RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
     if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+# Forçar abertura principal com www
+PREPEND_WWW = True
 
 # Application definition
 INSTALLED_APPS = [
