@@ -13,3 +13,4 @@ media/
 
 # Ambiente Virtual (Adicione esta linha)
 venv/
+templates/sinopec/ 
